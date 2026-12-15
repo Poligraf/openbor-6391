@@ -1,0 +1,62 @@
+# OpenBOR 6391 for the Pandory DX
+
+This branch (`pandorydx`, from tag `v6391`) builds OpenBOR for the Pandory DX cabinet: Linaro GCC 6.3.1,
+ARMv7-A with NEON, and the device's own SDL 2.0.7. The device zip is made from it with `package.sh`.
+
+## Changes from v6391
+
+* `engine/Makefile`: a `BUILD_PANDORYDX=1` target. No build-machine paths: the toolchain comes from `PANDORYDX_SDK`
+  (default `/opt/pandorydx`), the bundled inputs from `PANDORYDX_DEPS`. The binary has no RUNPATH.
+* `engine/sdl/control.h`: with `-DPANDORYDX`, the cabinet keys: arrows, Start = `1`, buttons 1-6 = `A`-`F`,
+  Select = `I`, and Select is Escape (the cabinet has no Escape key). Upstream keys are unchanged for every other build.
+* `engine/sdl/sdlport.h`: `stricmp`/`strnicmp` for the Pandory build (they were defined only for `LINUX`).
+* `engine/sdl/video.c`: three calls that SDL 2.0.7 on the device asserts on (its assertions are on, so each one
+  shows a dialog): `SDL_GetWindowFlags` before the window exists; `SDL_DestroyTexture` on a texture that is not
+  there yet; and the texture destroyed after its renderer, which frees it. The order and the NULL checks are the only changes.
+* `ports/pandory/`: this README, `build.sh`, `package.sh`, the launcher `ob6391.sh` (goes to `roms_pandory/scripts/`)
+  and `README.txt` (goes into the device zip).
+
+## Build
+
+You need the toolchain checkout (`/opt/pandorydx`, the Pandory toolchain repo), and these inputs in
+`$PANDORYDX_SDK/ports/.cache/openbor-deps/` (or `PANDORYDX_DEPS`):
+
+| Folder | What |
+|---|---|
+| `include/` | SDL 2.0.7 headers (`SDL.h` and the rest of `include/` from `libsdl-org/SDL` at `release-2.0.7`), `SDL2_framerate.h` (from `ferzkopp/SDL2_gfx`), `png.h` (libpng 1.6), `ogg/`, `vorbis/`, `vpx/` headers |
+| `lib/` | `libSDL2_gfx-1.0.so.0`, `libpng16.so.16`, `libvorbis.so.0`, `libvorbisfile.so.3`, `libogg.so.0`, `libvpx.so.12`: the device does not have these. `build.sh` adds the unversioned links the linker needs. |
+
+The `lib/` files are the ones from the released `openborv2.zip` (`pandory/openbor/libs/`). `libSDL2` itself, `libz`,
+`libstdc++` and the rest of the libraries come from `$PANDORYDX_SDK/libraries_from_pandoradx`.
+
+```sh
+sh ports/pandory/build.sh                    # clean build, then the ABI checks
+sh ports/pandory/build.sh --package dist     # the same, then dist/openbor-6391.zip
+```
+
+The checks: ARMv7-A, VFPv4 and NEON, glibc 2.26 or older, no RUNPATH, no build-machine paths.
+
+## The device zip
+
+```
+openbor-6391/
+  pandory/openbor/openbor-6391/     OpenBOR (stripped), libs/, README.txt, LICENSE.txt, Paks/ (empty), Saves/, Logs/, ScreenShots/
+  roms_pandory/scripts/ob6391.sh    the launcher
+```
+
+The game folder keeps the path of the earlier release (`pandory/openbor/openbor-6391`), so paks and saves on a card stay where they are.
+
+## Cabinet controls
+
+Player 1 (see `engine/sdl/control.h`): arrows move; `A`-`F` = buttons 1-6; `1` = Start; `I` = Select = Escape.
+Player 2 has no keyboard keys in this build (the upstream defaults are joystick only).
+
+## Verified and not verified
+
+* Verified here: the build (`build.sh`); the binary's ABI, NEEDED list, GLIBC level and SDL imports (75 SDL functions, all
+  on the device's SDL 2.0.7 except the two framerate functions, which come from `libSDL2_gfx`); a start under `qemu-arm`
+  with the SDL dummy drivers, with the engine's own log written and the game shut down.
+* **Not verified**: the button test on the device or in a PC build (playbook 8.7): every cabinet key has to be pushed through
+  the game's input path and the state checked. The picture at 640x480 and 1280x720 (playbook 5.3). Sound on the device
+  (the launcher's `audio:` line and `AUDIODEV`). Gameplay with paks. Speed.
+* Before a release the device log (`openbor-launch.log`) needs to show the `audio:` line and the exit code.

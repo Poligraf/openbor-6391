@@ -2464,11 +2464,10 @@ void clearsettings()
         savedata.hwscale = 1.0;
         #endif
         #ifdef PANDORYDX
-        // Pandory DX (640x480 screen): the SDL renderer, not OpenGL (the device's OpenGL path
-        // segfaulted after the first frame); fullscreen; a 320x240 game at 2x fills 640x480 exactly.
+        // Pandory DX: the SDL renderer, not OpenGL; fullscreen desktop. The GPU scales the picture
+        // (sdl/video.c), nothing is scaled on the CPU.
         savedata.usegl = 0;
         savedata.fullscreen = 1;
-        savedata.hwscale = 2.0;
         #endif
     #endif
 

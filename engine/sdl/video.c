@@ -183,11 +183,23 @@ int video_set_mode(s_videomodes videomodes)
 		return 0;
 	}
 
+#ifdef PANDORYDX
+	// The GPU scales the game's native picture to the screen. A whole-number factor (the picture fits at 1x
+	// or more): sharp pixels. Otherwise (a picture bigger than the screen, or between two factors) the picture
+	// is fitted to the screen keeping its shape, smooth.
+	int pdx_n = nativeWidth / videomodes.hRes;
+	if(nativeHeight / videomodes.vRes < pdx_n) pdx_n = nativeHeight / videomodes.vRes;
+	if(pdx_n >= 1 && savedata.hwfilter)
+		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+	else
+		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+#else
 	if(savedata.hwfilter ||
 	   (videomodes.hScale == 1 && videomodes.vScale == 1 && !savedata.fullscreen))
 		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 	else
 		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+#endif
 
 	texture = SDL_CreateTexture(renderer,
 	                            pixelformats[videomodes.pixel-1],
@@ -197,6 +209,20 @@ int video_set_mode(s_videomodes videomodes)
 	SDL_ShowCursor(SDL_DISABLE);
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 	video_stretch(savedata.stretch);
+
+#ifdef PANDORYDX
+	// whole-number factor only when the picture is not smaller than 1x (a smaller one would be cut to nothing)
+	SDL_RenderSetIntegerScale(renderer, pdx_n >= 1 ? SDL_TRUE : SDL_FALSE);
+	if(savedata.stretch)
+		printf("display: %ix%i, game %ix%i, stretched to the screen\n", nativeWidth, nativeHeight, videomodes.hRes, videomodes.vRes);
+	else if(pdx_n >= 1)
+		printf("display: %ix%i, game %ix%i, integer %ix (%ix%i)\n", nativeWidth, nativeHeight, videomodes.hRes, videomodes.vRes,
+		       pdx_n, videomodes.hRes * pdx_n, videomodes.vRes * pdx_n);
+	else
+		printf("display: %ix%i, game %ix%i, fit %.2fx\n", nativeWidth, nativeHeight, videomodes.hRes, videomodes.vRes,
+		       nativeWidth * videomodes.vRes < nativeHeight * videomodes.hRes ? (float)nativeWidth / videomodes.hRes
+		                                                                       : (float)nativeHeight / videomodes.vRes);
+#endif
 
 	return 1;
 }
@@ -280,6 +306,9 @@ int video_setup_yuv_overlay(const yuv_video_mode *mode)
 	                            SDL_PIXELFORMAT_YV12,
 	                            SDL_TEXTUREACCESS_STREAMING,
 	                            mode->width, mode->height);
+#ifdef PANDORYDX
+	SDL_RenderSetIntegerScale(renderer, SDL_FALSE);
+#endif
 	if(!stretch)
 		SDL_RenderSetLogicalSize(renderer, mode->display_width, mode->display_height);
 	return texture ? 1 : 0;

@@ -1,6 +1,6 @@
 # OpenBOR 6391 for the Pandory DX
 
-This branch (`pandorydx`, from tag `v6391`) builds OpenBOR for the Pandory DX cabinet: Linaro GCC 6.3.1,
+This branch (`6391-pandorydx`, from tag `v6391`) builds OpenBOR for the Pandory DX cabinet: Linaro GCC 6.3.1,
 ARMv7-A with NEON, and the device's own SDL 2.0.7. The device zip is made from it with `package.sh`.
 
 ## Changes from v6391

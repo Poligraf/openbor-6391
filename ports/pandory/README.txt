@@ -3,7 +3,7 @@ OpenBOR 6391 for Pandory DX
 
 OpenBOR is an open engine for side-scrolling beat-'em-ups. This is version 6391 (the
 DCurrent/openbor tree at tag v6391), built for the Pandory DX cabinet.
-Upstream: https://github.com/DCurrent/openbor  (this port: https://github.com/Poligraf/openbor, branch 6391-pandorydx)
+Upstream: https://github.com/DCurrent/openbor  (this port: https://github.com/Poligraf/6391-pandorydx, branch 6391-pandorydx)
 
 WHAT YOU MUST ADD
   Game packs (.pak files) are not included. Copy them into:

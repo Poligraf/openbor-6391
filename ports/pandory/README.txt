@@ -23,7 +23,7 @@ CABINET CONTROLS (both players have the same buttons in the same order)
 
 IF YOU RAN AN EARLIER BUILD
   The game keeps its settings (keys and screen options) per pak in Saves/<pak name>.cfg.
-  Delete that file once after updating, or the old keys and screen options stay.
+  Delete that file once after updating, or the old key settings stay. (The game always starts full screen.)
 
 SCREEN
   The picture is scaled by the GPU to the 640x480 screen. A whole-number factor when the game's picture

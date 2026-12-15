@@ -38533,6 +38533,13 @@ void openborMain(int argc, char **argv)
     // Load necessary components.
     printf("Game Selected: %s\n\n", packfile);
     loadsettings();
+#ifdef PANDORYDX
+    // A settings file saved by an earlier build (or by the stock defaults) may say "window" or OpenGL: on the
+    // cabinet the game always starts full screen on the SDL renderer. The options menu can still change it for
+    // this run; a setting saved from there is replaced again at the next start.
+    savedata.fullscreen = 1;
+    savedata.usegl = 0;
+#endif
     startup();
 
     if(skiptoset < 0)

@@ -549,7 +549,7 @@ webm_context *webm_start_playback(const char *path, int volume)
 
     // set up video
     ctx->video_track = video_track;
-    init_video(ctx->nestegg_ctx, ctx->video_track, &(ctx->video_ctx));
+    if(init_video(ctx->nestegg_ctx, ctx->video_track, &(ctx->video_ctx)) < 0) goto error3;
     ctx->the_video_thread = thread_create(video_thread, "video", &(ctx->video_ctx));
     assert(ctx->the_video_thread);
 

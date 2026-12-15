@@ -26,6 +26,9 @@ done
 for L in libSDL2_gfx-1.0.so.0 libpng16.so.16 libvorbis.so.0 libvorbisfile.so.3 libogg.so.0 libvpx.so.12; do
     [ -f "$DEPS/lib/$L" ] || fail "missing library $DEPS/lib/$L (see ports/pandory/README.md)"
 done
+# libvpx.so.12 refuses a program built with older vpx headers (decoder ABI 12 needs the headers of libvpx 1.8 or newer;
+# the headers in engine/android/jni/openbor/include/vpx are too old and made vpx_codec_dec_init fail)
+grep -q 'define VPX_IMAGE_ABI_VERSION (5)' "$DEPS/include/vpx/vpx_image.h" || fail "$DEPS/include/vpx is too old for libvpx.so.12 (needs VPX_IMAGE_ABI_VERSION 5)"
 # the linker wants the unversioned names
 for PAIR in libSDL2_gfx:libSDL2_gfx-1.0.so.0 libpng16:libpng16.so.16 libvorbis:libvorbis.so.0 \
             libvorbisfile:libvorbisfile.so.3 libogg:libogg.so.0 libvpx:libvpx.so.12; do

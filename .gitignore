@@ -4,3 +4,6 @@
 OpenBOR.elf
 meta.xml
 engine/releases/
+
+# Pandory DX build output
+/engine/OpenBOR

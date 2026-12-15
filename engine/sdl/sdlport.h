@@ -18,7 +18,7 @@
 
 #include "globals.h"
 
-#if GP2X || LINUX || OPENDINGUX || SYMBIAN
+#if GP2X || LINUX || OPENDINGUX || SYMBIAN || PANDORYDX
 #define stricmp  strcasecmp
 #define strnicmp strncasecmp
 #endif

@@ -186,6 +186,38 @@ endif
 endif
 
 
+#----------------------------------------------------------------------------------------------------
+# Pandory DX (Rockchip RK3128, Cortex-A7, Linux with glibc 2.26): make BUILD_PANDORYDX=1
+#   PANDORYDX_SDK   toolchain checkout: Linaro GCC 6.3.1 and the device's own libraries
+#   PANDORYDX_DEPS  bundled build inputs: include/ (headers) and lib/ (libpng16, libvorbis,
+#                   libvorbisfile, libogg, libvpx: the device does not have them)
+# See ports/pandory/README.md.
+#----------------------------------------------------------------------------------------------------
+
+ifdef BUILD_PANDORYDX
+PANDORYDX_SDK   ?= /opt/pandorydx
+PANDORYDX_DEPS  ?= $(PANDORYDX_SDK)/ports/.cache/openbor-deps
+PANDORYDX_DEVLIB = $(PANDORYDX_SDK)/libraries_from_pandoradx
+PANDORYDX_TC     = $(PANDORYDX_SDK)/existing_toolchain_gcc_6.3.1_linaro/bin/arm-linux-gnueabihf
+TARGET          = $(VERSION_NAME).elf
+TARGET_FINAL    = $(VERSION_NAME)
+TARGET_PLATFORM = PANDORA
+TARGET_ARCH     = arm
+OBJTYPE         = elf
+BUILD_SDL       = 1
+BUILD_GFX       = 1
+BUILD_PTHREAD   = 1
+BUILD_SDL_IO    = 1
+BUILD_VORBIS    = 1
+BUILD_WEBM      = 1
+BUILDING        = 1
+CC              = $(PANDORYDX_TC)-gcc
+INCLUDES        = $(PANDORYDX_DEPS)/include
+LIBRARIES       = $(PANDORYDX_DEPS)/lib
+ARCHFLAGS       = -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
+endif
+
+
 STRIP           = cp $(TARGET) $(TARGET_FINAL)
 ifndef BUILD_DEBUG
 ifndef NO_STRIP
@@ -205,6 +237,10 @@ ifdef BUILD_WII
 STRIP           = elf2dol $< $@
 endif
 endif
+endif
+
+ifdef BUILD_PANDORYDX
+STRIP           = $(PANDORYDX_TC)-strip $(TARGET) -o $(TARGET_FINAL)
 endif
 
 
@@ -535,6 +571,12 @@ ifdef BUILD_WEBM
 CFLAGS 	       += -DWEBM
 endif
 
+ifdef BUILD_PANDORYDX
+CFLAGS         += -DPANDORYDX -O3
+# GCC 6.3 with -Werror: unused label and variable in the upstream source (no effect on the code)
+CFLAGS         += -Wno-unused-label -Wno-unused-variable
+endif
+
 
 CXXFLAGS        = $(CFLAGS) -fno-exceptions -fno-rtti
 ASFLAGS         = $(CFLAGS)
@@ -614,6 +656,14 @@ endif
 
 
 LIBS           += -lpng -lz -lm
+
+ifdef BUILD_PANDORYDX
+# The device's own SDL2 and zlib come from the toolchain's device libraries; the rest is bundled.
+# No RUNPATH is written: the launcher sets LD_LIBRARY_PATH to the game's libs/ folder.
+LIBS            = -L"$(PANDORYDX_DEVLIB)" -L"$(PANDORYDX_DEPS)/lib" \
+                  -Wl,-rpath-link,$(PANDORYDX_DEVLIB) -Wl,--allow-shlib-undefined \
+                  -lpthread -lSDL2_gfx -lSDL2 -lvorbisfile -lvorbis -logg -lvpx -lpng16 -lz -lm
+endif
 
 #----------------------------------------------------------------------------------------------------
 # Rules to manage Files and Libraries for PSP

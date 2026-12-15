@@ -7,8 +7,8 @@ ARMv7-A with NEON, and the device's own SDL 2.0.7. The device zip is made from i
 
 * `engine/Makefile`: a `BUILD_PANDORYDX=1` target. No build-machine paths: the toolchain comes from `PANDORYDX_SDK`
   (default `/opt/pandorydx`), the bundled inputs from `PANDORYDX_DEPS`. The binary has no RUNPATH.
-* `engine/sdl/control.h`: with `-DPANDORYDX`, the cabinet keys: arrows, Start = `1`, buttons 1-6 = `A`-`F`,
-  Select = `I`, and Select is Escape (the cabinet has no Escape key). Upstream keys are unchanged for every other build.
+* `engine/sdl/control.h`, `engine/openbor.c`: with `-DPANDORYDX`, the cabinet keys for both players (table below);
+  Select is Escape (the cabinet has no Escape key). Upstream keys are unchanged for every other build.
 * `engine/sdl/sdlport.h`: `stricmp`/`strnicmp` for the Pandory build (they were defined only for `LINUX`).
 * `engine/sdl/video.c`: three calls that SDL 2.0.7 on the device asserts on (its assertions are on, so each one
   shows a dialog): `SDL_GetWindowFlags` before the window exists; `SDL_DestroyTexture` on a texture that is not
@@ -54,8 +54,16 @@ The game folder keeps the path of the earlier release (`pandory/openbor/openbor-
 
 ## Cabinet controls
 
-Player 1 (see `engine/sdl/control.h`): arrows move; `A`-`F` = buttons 1-6; `1` = Start; `I` = Select = Escape.
-Player 2 has no keyboard keys in this build (the upstream defaults are joystick only).
+Both players have the same buttons in the same order (see `engine/sdl/control.h`, tested by `tests/keys_test.sh`):
+
+| | Player 1 | Player 2 |
+|---|---|---|
+| Move | arrows | PageUp, PageDown, Home, End (up, down, left, right) |
+| Buttons 1-6 | `A` `B` `C` `D` `E` `F` | `K` `L` `M` `N` `O` `P` |
+| Start | `1` | `2` |
+| Select (= Escape) | `I` | `9` |
+
+Settings are kept per pak in `Saves/<pak>.cfg`; a card that ran an earlier build has the old keys saved there.
 
 ## Verified and not verified
 

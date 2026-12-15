@@ -13,13 +13,23 @@ WHAT YOU MUST ADD
 START
   Start it from the menu (roms_pandory: ob6391). Nothing is extracted on the first start.
 
-CABINET CONTROLS (player 1)
-  Arrows ........ move (up, down, left, right)
-  A B C D E F ... buttons 1-6 (the game's attack, jump, special, etc.)
-  1 ............. Start (start a game, confirm in menus)
-  I ............. Select = Escape (the engine's Escape key, as on a PC keyboard)
-  Player 2 has no keyboard keys in this build (the upstream defaults are joystick only).
-  The screenshot key (F12) is not on the cabinet.
+CABINET CONTROLS (both players have the same buttons in the same order)
+                 Player 1         Player 2
+  Move           arrow keys       PageUp, PageDown, Home, End = up, down, left, right
+  Buttons 1-6    A B C D E F      K L M N O P   (the game's attack, jump, special, etc.)
+  Start          1                2
+  Select         I                9             (Select = the engine's Escape key)
+  The screenshot key (F12) is not on the cabinet. Players 3 and 4 use game controllers.
+
+IF YOU RAN AN EARLIER BUILD
+  The game keeps its settings (keys and screen options) per pak in Saves/<pak name>.cfg.
+  Delete that file once after updating, or the old keys and screen options stay.
+
+SCREEN
+  The picture is scaled by the GPU to the 640x480 screen. A whole-number factor when the game's picture
+  fits at 1x or more (a 320x240 game is doubled, sharp pixels); otherwise it is fitted to the screen
+  keeping its shape (a 960x480 game shrinks to 640x320, smooth). The first lines of Logs/OpenBorLog.txt
+  say which ("display: 640x480, game 960x480, fit 0.67x"). The options menu still changes it.
 
 FILES THE GAME CREATES
   openbor-launch.log  the launcher's log (sound and exit code lines); delete it to reset the log

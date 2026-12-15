@@ -94,7 +94,8 @@ int SetVideoMode(int w, int h, int bpp, bool gl)
 	if(gl) flags |= SDL_WINDOW_OPENGL;
 	if(savedata.fullscreen) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
 
-	if(!(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN_DESKTOP))
+	// (the first call has no window yet: SDL_GetWindowFlags(NULL) fails its assertion, which a device shows as a dialog)
+	if(window && !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN_DESKTOP))
 		SDL_GetWindowPosition(window, &last_x, &last_y);
 
 	if(window && gl != last_gl)
@@ -104,8 +105,9 @@ int SetVideoMode(int w, int h, int bpp, bool gl)
 	}
 	last_gl = gl;
 
-	if(renderer) SDL_DestroyRenderer(renderer);
+	// (the texture first: destroying the renderer frees its textures, and SDL asserts on a freed texture)
 	if(texture)  SDL_DestroyTexture(texture);
+	if(renderer) SDL_DestroyRenderer(renderer);
 	renderer = NULL;
 	texture = NULL;
 
@@ -272,7 +274,7 @@ int video_setup_yuv_overlay(const yuv_video_mode *mode)
 	yuv_mode = 1;
 	if(opengl) return video_gl_setup_yuv_overlay(mode);
 
-	SDL_DestroyTexture(texture);
+	if(texture) SDL_DestroyTexture(texture); // (none yet on the first call: SDL asserts on NULL)
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 	texture = SDL_CreateTexture(renderer,
 	                            SDL_PIXELFORMAT_YV12,
